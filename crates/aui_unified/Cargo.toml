@@ -22,6 +22,9 @@ winit = ["dep:winit"]
 [dependencies]
 accesskit.workspace = true
 aui_core.workspace = true
+aui_craft.workspace = true
+aui_design.workspace = true
+aui_ui.workspace = true
 aui_wgsl.workspace = true
 bevy_app = { workspace = true, optional = true }
 bevy_ecs = { workspace = true, optional = true }

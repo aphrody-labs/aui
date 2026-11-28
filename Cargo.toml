@@ -6,6 +6,9 @@
 resolver = "3"
 members = [
     "crates/aui_core",
+    "crates/aui_design",
+    "crates/aui_ui",
+    "crates/aui_craft",
     "crates/aui_wgsl",
     "crates/aui_macros",
     "crates/aui_compiler",
@@ -23,6 +26,9 @@ license = "MIT OR Apache-2.0"
 [workspace.dependencies]
 # First-party zero-copy crates
 aui_core = { path = "crates/aui_core" }
+aui_design = { path = "crates/aui_design" }
+aui_ui = { path = "crates/aui_ui" }
+aui_craft = { path = "crates/aui_craft" }
 aui_wgsl = { path = "crates/aui_wgsl" }
 aui_macros = { path = "crates/aui_macros" }
 aui_compiler = { path = "crates/aui_compiler" }
