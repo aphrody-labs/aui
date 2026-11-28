@@ -1,0 +1,22 @@
+[package]
+name = "aui_rune_gpui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "End-to-end fusion of anomalyco/rune (dev `rune-motion` analytic springs, matched-geometry AnimationStore) with GPUI (`gpui_shared_string`), Taffy 0.16 Flexbox/Grid layout, Naga 30 WGSL validation, and ZeroCopy GPU instance buffers."
+
+[lib]
+path = "src/aui_rune_gpui.rs"
+
+[dependencies]
+aui_design.workspace = true
+aui_wgsl.workspace = true
+gpui_shared_string.workspace = true
+naga.workspace = true
+rune-motion.workspace = true
+taffy.workspace = true
+zerocopy.workspace = true
+
+[lints]
+workspace = true

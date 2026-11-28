@@ -179,6 +179,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "aui_rune_gpui"
+version = "0.1.0"
+dependencies = [
+ "aui_design",
+ "aui_wgsl",
+ "gpui_shared_string",
+ "naga",
+ "rune-motion",
+ "taffy",
+ "zerocopy",
+]
+
+[[package]]
 name = "aui_ui"
 version = "0.1.0"
 dependencies = [
@@ -195,6 +208,7 @@ dependencies = [
  "aui_core",
  "aui_craft",
  "aui_design",
+ "aui_rune_gpui",
  "aui_ui",
  "aui_wgsl",
  "bevy_app",
@@ -2100,6 +2114,13 @@ name = "renderdoc-sys"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
+
+[[package]]
+name = "rune-motion"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "rustc-hash"

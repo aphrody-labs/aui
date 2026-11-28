@@ -17,6 +17,8 @@ members = [
     "crates/aui_cli",
     "crates/gpui_shared_string",
     "crates/gpui_macros",
+    "crates/rune_motion",
+    "crates/aui_rune_gpui",
 ]
 
 [workspace.package]
@@ -37,6 +39,8 @@ aui_compiler = { path = "crates/aui_compiler" }
 aui_unified = { path = "crates/aui_unified" }
 gpui_shared_string = { path = "crates/gpui_shared_string" }
 gpui_macros = { path = "crates/gpui_macros" }
+rune-motion = { path = "crates/rune_motion" }
+aui_rune_gpui = { path = "crates/aui_rune_gpui" }
 
 # Deduplicated late-2026 UI, GPU, Layout, A11y, Macro & Zero-Copy stack
 accesskit = "0.25.2"
