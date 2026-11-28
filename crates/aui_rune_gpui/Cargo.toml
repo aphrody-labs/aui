@@ -15,6 +15,7 @@ aui_wgsl.workspace = true
 gpui_shared_string.workspace = true
 naga.workspace = true
 rune-motion.workspace = true
+serde_json.workspace = true
 taffy.workspace = true
 zerocopy.workspace = true
 

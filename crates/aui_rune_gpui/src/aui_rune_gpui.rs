@@ -2,6 +2,10 @@
 //! with GPUI (`gpui_shared_string::SharedString`), Taffy 0.16 layout, Naga 30 WGSL shader
 //! validation, and ZeroCopy GPU instance buffers.
 
+pub mod opencode_theme;
+pub mod shaders;
+pub mod web_fusion;
+
 pub use aui_design;
 pub use aui_wgsl;
 pub use gpui_shared_string::SharedString;
@@ -170,5 +174,53 @@ mod tests {
 
         let entry_points = RuneGpuiEngine::validate_wgsl().expect("naga wgsl valid");
         assert_eq!(entry_points, 2);
+
+        // Verify embedded 93 KB OpenCode theme + 19 WGSL shaders + Blitz/Kitesurf/Dioxus/GPUI unified scene
+        assert!(opencode_theme::OPENCODE_THEME_JSON.len() > 50_000);
+        assert!(opencode_theme::has_mode_tokens("dark"));
+        assert!(opencode_theme::has_mode_tokens("light"));
+        assert_eq!(shaders::ALL_SHADERS.len(), 19);
+        assert!(shaders::validate_composed_shader(shaders::LIGHT_COMMON_WGSL, shaders::LIGHT_SHADOW_WGSL).is_ok());
+
+        let unified = web_fusion::render_unified_scene(
+            &[
+                web_fusion::UnifiedNode {
+                    id: SharedString::from("gpui.nav"),
+                    source: web_fusion::SurfaceSource::Gpui,
+                    width_px: 200.0,
+                    height_px: 64.0,
+                    initial_opacity: 0.0,
+                    target_opacity: 1.0,
+                },
+                web_fusion::UnifiedNode {
+                    id: SharedString::from("blitz.doc"),
+                    source: web_fusion::SurfaceSource::BlitzDom,
+                    width_px: 600.0,
+                    height_px: 400.0,
+                    initial_opacity: 1.0,
+                    target_opacity: 1.0,
+                },
+                web_fusion::UnifiedNode {
+                    id: SharedString::from("kitesurf.canvas"),
+                    source: web_fusion::SurfaceSource::Kitesurf,
+                    width_px: 400.0,
+                    height_px: 400.0,
+                    initial_opacity: 0.5,
+                    target_opacity: 1.0,
+                },
+                web_fusion::UnifiedNode {
+                    id: SharedString::from("dioxus.card"),
+                    source: web_fusion::SurfaceSource::DioxusRsx,
+                    width_px: 300.0,
+                    height_px: 200.0,
+                    initial_opacity: 0.0,
+                    target_opacity: 1.0,
+                },
+            ],
+            0.2,
+            12.0,
+        )
+        .expect("unified scene");
+        assert_eq!(unified.len(), 4);
     }
 }

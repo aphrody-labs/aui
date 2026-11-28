@@ -187,6 +187,7 @@ dependencies = [
  "gpui_shared_string",
  "naga",
  "rune-motion",
+ "serde_json",
  "taffy",
  "zerocopy",
 ]
