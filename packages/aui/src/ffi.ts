@@ -97,8 +97,8 @@ export function openAuiAbi(explicitPath?: string): AuiAbiClient {
           ),
     compilePage: (pageSpec) => {
       const input = new TextEncoder().encode(JSON.stringify(pageSpec));
-      const outBuf = new Uint8Array(256 * 1024);
-      const written = Number(
+      let outBuf = new Uint8Array(64 * 1024);
+      let written = Number(
         lib.symbols.aui_compile_page_json(
           ptr(input),
           BigInt(input.byteLength),
@@ -106,6 +106,18 @@ export function openAuiAbi(explicitPath?: string): AuiAbiClient {
           BigInt(outBuf.byteLength),
         ),
       );
+      if (written < -10) {
+        const needed = -written;
+        outBuf = new Uint8Array(needed);
+        written = Number(
+          lib.symbols.aui_compile_page_json(
+            ptr(input),
+            BigInt(input.byteLength),
+            ptr(outBuf),
+            BigInt(outBuf.byteLength),
+          ),
+        );
+      }
       if (written < 0) {
         throw new Error(`aui_compile_page_json failed with code ${written} (anti-slop, WGSL, or schema error)`);
       }

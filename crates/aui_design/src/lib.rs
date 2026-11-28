@@ -110,8 +110,14 @@ mod tests {
         assert_eq!(std::mem::size_of::<WgpuMaterialSurfaceUniform>(), 64);
         let bytes = u.to_le_bytes();
         assert_eq!(bytes.len(), 64);
-        assert_eq!(f32::from_le_bytes(bytes[48..52].try_into().unwrap()), 16.0);
-        assert_eq!(f32::from_le_bytes(bytes[52..56].try_into().unwrap()), 1.0);
+        assert_eq!(
+            f32::from_le_bytes([bytes[48], bytes[49], bytes[50], bytes[51]]),
+            16.0
+        );
+        assert_eq!(
+            f32::from_le_bytes([bytes[52], bytes[53], bytes[54], bytes[55]]),
+            1.0
+        );
     }
 
     #[test]

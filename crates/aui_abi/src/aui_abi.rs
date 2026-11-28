@@ -167,7 +167,7 @@ pub unsafe extern "C" fn aui_compile_page_json(
         return -4;
     };
     if encoded.len() > out_cap {
-        return -5;
+        return -(i64::try_from(encoded.len()).unwrap_or(i64::MAX));
     }
     // SAFETY: `out_ptr` is non-null, `out_cap <= isize::MAX`, and `encoded.len() <= out_cap`
     // within caller-owned writable buffer.
@@ -194,5 +194,34 @@ mod tests {
         // SAFETY: static literal valid for `bad.len()` bytes.
         let bad_fp = unsafe { aui_wgsl_validate_naga(bad.as_ptr(), bad.len()) };
         assert_eq!(bad_fp, 0);
+
+        // Exact-size FFI retry protocol: undersized buffer returns -(required_len)
+        let page = serde_json::json!({
+            "title": "AUI FFI Retry",
+            "description": "Tests exact-size FFI buffer negotiation",
+            "origin_url": "https://aui.dev",
+            "root": {
+                "id": "root",
+                "kind": "surface",
+                "label": "Main",
+                "children": [
+                    { "id": "hero", "kind": "h1", "label": "AUI FFI Retry" }
+                ]
+            }
+        })
+        .to_string();
+        let mut tiny = [0u8; 16];
+        // SAFETY: `page` and `tiny` are valid buffers for their lengths.
+        let ret = unsafe {
+            aui_compile_page_json(page.as_ptr(), page.len(), tiny.as_mut_ptr(), tiny.len())
+        };
+        assert!(ret < -16, "expected -(required_len), got {ret}");
+        let needed = usize::try_from(-ret).expect("positive needed size");
+        let mut exact = vec![0u8; needed];
+        // SAFETY: `page` and `exact` are valid buffers for their lengths.
+        let written = unsafe {
+            aui_compile_page_json(page.as_ptr(), page.len(), exact.as_mut_ptr(), exact.len())
+        };
+        assert_eq!(written, -ret);
     }
 }
