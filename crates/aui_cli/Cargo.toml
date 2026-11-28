@@ -1,0 +1,22 @@
+[package]
+name = "aui_cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Single unified `aui` binary: W3C SSR/CSS/JS/WebGPU compiler, anti-slop gate, Naga WGSL validator, and live multi-protocol (HTTP/REST/GraphQL/gRPC/AG-UI SSE) server."
+
+[[bin]]
+name = "aui"
+path = "src/main.rs"
+
+[dependencies]
+aui_backends.workspace = true
+aui_compiler.workspace = true
+aui_core.workspace = true
+aui_macros.workspace = true
+aui_wgsl.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

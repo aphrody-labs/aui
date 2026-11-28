@@ -1,0 +1,14 @@
+[
+  {
+    "label": "aui: full check (Rust clippy+test+build + Bun typecheck+test)",
+    "command": "bun",
+    "args": ["run", "check"],
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "aui: doctor",
+    "command": "cargo",
+    "args": ["run", "-q", "-p", "aui_cli", "--", "doctor"],
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]

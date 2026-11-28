@@ -1,0 +1,27 @@
+[build]
+rustc-wrapper = ""
+pipelining = true
+
+[net]
+git-fetch-with-cli = true
+retry = 3
+
+[http]
+multiplexing = true
+
+[target.x86_64-unknown-linux-gnu]
+linker = "clang"
+rustflags = [
+    "-C", "link-arg=--ld-path=wild",
+    "-C", "target-cpu=x86-64-v3",
+    "-C", "link-arg=-Wl,--gc-sections",
+    "-C", "link-arg=-Wl,-z,pack-relative-relocs",
+    "-C", "link-arg=-Wl,-z,relro,-z,now",
+    "-Z", "share-generics=y",
+    "-Z", "threads=0",
+]
+
+[target.wasm32-unknown-unknown]
+rustflags = [
+    "-C", "target-feature=+simd128,+bulk-memory,+nontrapping-fptoint,+mutable-globals",
+]

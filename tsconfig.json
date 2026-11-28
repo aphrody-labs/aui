@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "types": ["bun"],
+    "paths": {
+      "@aphrody/aui": ["./packages/aui/src/index.ts"],
+      "@aphrody/aui/*": ["./packages/aui/src/*.ts"],
+      "@aphrody/aui-plugin": ["./packages/aui-plugin/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "test/**/*.ts",
+    "test/**/*.tsx",
+    "bench/**/*.ts",
+    "scripts/**/*.ts"
+  ]
+}

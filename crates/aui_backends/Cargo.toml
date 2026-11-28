@@ -1,0 +1,35 @@
+[package]
+name = "aui_backends"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Deduplicated feature-gated native UI & GPU backend adapters (GPUI, gpui-component, egui, iced/libcosmic, Dioxus, Bevy ECS, wgpu 30, winit 0.30)."
+
+[lib]
+path = "src/aui_backends.rs"
+
+[features]
+default = ["egui-backend", "iced-backend", "bevy-backend"]
+gpui-backend = ["dep:gpui", "dep:gpui-component"]
+egui-backend = ["dep:egui"]
+iced-backend = ["dep:iced_core"]
+dioxus-backend = ["dep:dioxus"]
+bevy-backend = ["dep:bevy_ecs", "dep:bevy_app"]
+wgpu-backend = ["dep:wgpu"]
+winit-backend = ["dep:winit"]
+
+[dependencies]
+aui_core.workspace = true
+bevy_app = { workspace = true, optional = true }
+bevy_ecs = { workspace = true, optional = true }
+dioxus = { workspace = true, optional = true }
+egui = { workspace = true, optional = true }
+gpui = { workspace = true, optional = true }
+gpui-component = { workspace = true, optional = true }
+iced_core = { workspace = true, optional = true }
+wgpu = { workspace = true, optional = true }
+winit = { workspace = true, optional = true }
+
+[lints]
+workspace = true

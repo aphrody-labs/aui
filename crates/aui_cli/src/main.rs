@@ -1,0 +1,310 @@
+//! Single unified `aui` binary ("A Bun for UI · A Bun for Design · An Agents Design UI").
+//!
+//! Uses compile-time `aui_wgsl!` & `aui_view!` anti-slop proc-macros AND serves live W3C SSR HTML5,
+//! Tailwind v4 CSS, hydration JS, Naga-validated WGSL, REST JSON, GraphQL, binary gRPC, AG-UI SSE,
+//! `llms.txt`, and `/.well-known/agent.json`.
+
+#![forbid(unsafe_code)]
+
+use std::io::{Read, Write};
+use std::net::TcpListener;
+
+use aui_backends::enabled_backends;
+use aui_compiler::{
+    AuiPageSpec, CompiledAuiBundle, UiElementSpec, compile_page, encode_grpc_frame,
+    format_ag_ui_sse,
+};
+use aui_core::AuiPreset;
+use aui_macros::{aui_view, aui_wgsl};
+use aui_wgsl::validate_and_reflect_wgsl;
+
+// Validated AT RUSTC COMPILE TIME by REAL `naga 30.0.2`!
+const BUILTIN_WGSL: &str = aui_wgsl!(
+    r#"
+@vertex
+fn vs_main(@builtin(vertex_index) vid: u32) -> @builtin(position) vec4<f32> {
+    var verts = array<vec2<f32>, 3>(vec2<f32>(-1.0, -3.0), vec2<f32>(3.0, 1.0), vec2<f32>(-1.0, 1.0));
+    return vec4<f32>(verts[vid], 0.0, 1.0);
+}
+@fragment
+fn fs_main() -> @location(0) vec4<f32> {
+    return vec4<f32>(0.08, 0.10, 0.16, 1.0);
+}
+"#
+);
+
+fn default_demo_page() -> AuiPageSpec {
+    // Validated AT RUSTC COMPILE TIME by `aui_view!` anti-slop macro!
+    let heading = aui_view!(h1 {
+        id: "hero-title",
+        label: "AUI Zero-Copy Design Runtime"
+    });
+    let primary_btn = aui_view!(button {
+        id: "cta-ship",
+        label: "Compile and Deploy",
+        variant: "primary"
+    });
+    AuiPageSpec {
+        title: "AUI — Bun for UI & Agents Design".to_owned(),
+        description:
+            "Zero-copy Rust + Bun W3C SSR, Tailwind v4, Base UI, GPUI, and WebGPU WGSL runtime."
+                .to_owned(),
+        preset: AuiPreset::AstryxDark,
+        lang: "en".to_owned(),
+        origin_url: "http://127.0.0.1".to_owned(),
+        custom_wgsl: None,
+        root: UiElementSpec {
+            id: "workspace-shell".to_owned(),
+            kind: "surface".to_owned(),
+            label: "Unified W3C + GPUI + WebGPU Surface".to_owned(),
+            variant: "default".to_owned(),
+            children: vec![heading, primary_btn],
+        },
+    }
+}
+
+fn write_http(
+    stream: &mut std::net::TcpStream,
+    status: &str,
+    content_type: &str,
+    body: &[u8],
+) -> std::io::Result<()> {
+    let header = format!(
+        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nCross-Origin-Opener-Policy: same-origin\r\nCross-Origin-Embedder-Policy: require-corp\r\nConnection: close\r\n\r\n",
+        body.len()
+    );
+    stream.write_all(header.as_bytes())?;
+    stream.write_all(body)?;
+    stream.flush()
+}
+
+fn route_request(path: &str, bundle: &CompiledAuiBundle) -> (&'static str, &'static str, Vec<u8>) {
+    match path {
+        "/" | "/index.html" => (
+            "200 OK",
+            "text/html; charset=utf-8",
+            bundle.html.as_bytes().to_vec(),
+        ),
+        "/aui.css" => (
+            "200 OK",
+            "text/css; charset=utf-8",
+            bundle.css.as_bytes().to_vec(),
+        ),
+        "/aui-client.js" => (
+            "200 OK",
+            "application/javascript; charset=utf-8",
+            bundle.client_js.as_bytes().to_vec(),
+        ),
+        "/aui.wgsl" => (
+            "200 OK",
+            "text/wgsl; charset=utf-8",
+            bundle.wgsl.as_bytes().to_vec(),
+        ),
+        "/llms.txt" => (
+            "200 OK",
+            "text/plain; charset=utf-8",
+            bundle.llms_txt.as_bytes().to_vec(),
+        ),
+        "/.well-known/agent.json" => (
+            "200 OK",
+            "application/json; charset=utf-8",
+            bundle.agent_json.as_bytes().to_vec(),
+        ),
+        "/api/health" => (
+            "200 OK",
+            "application/json; charset=utf-8",
+            serde_json::json!({
+                "ok": true,
+                "engine": "aui",
+                "backends": enabled_backends(),
+                "wgslFingerprint": format!("0x{:x}", bundle.wgsl_reflection.fingerprint),
+                "sceneBytes": bundle.scene_bytes.len(),
+            })
+            .to_string()
+            .into_bytes(),
+        ),
+        "/graphql" => (
+            "200 OK",
+            "application/json; charset=utf-8",
+            serde_json::json!({
+                "data": {
+                    "aui": {
+                        "version": env!("CARGO_PKG_VERSION"),
+                        "backends": enabled_backends(),
+                        "accesskitNodes": bundle.accesskit_node_count
+                    }
+                }
+            })
+            .to_string()
+            .into_bytes(),
+        ),
+        "/grpc" => (
+            "200 OK",
+            "application/grpc",
+            encode_grpc_frame(bundle.agent_json.as_bytes()),
+        ),
+        "/ag-ui/stream" => {
+            let sse = format_ag_ui_sse(
+                "STATE_SNAPSHOT",
+                &serde_json::json!({
+                    "sceneBytes": bundle.scene_bytes.len(),
+                    "wgslFingerprint": format!("0x{:x}", bundle.wgsl_reflection.fingerprint),
+                }),
+            );
+            (
+                "200 OK",
+                "text/event-stream; charset=utf-8",
+                sse.into_bytes(),
+            )
+        }
+        _ => (
+            "404 Not Found",
+            "application/json; charset=utf-8",
+            br#"{"error":"not_found"}"#.to_vec(),
+        ),
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("doctor") => {
+            let refl = validate_and_reflect_wgsl(BUILTIN_WGSL);
+            let out = serde_json::json!({
+                "binary": "aui",
+                "version": env!("CARGO_PKG_VERSION"),
+                "embeddedJsEngine": false,
+                "backends": enabled_backends(),
+                "builtinWgslNagaOk": refl.is_ok(),
+            });
+            println!("{}", serde_json::to_string_pretty(&out).unwrap_or_default());
+        }
+        Some("wgsl") => {
+            let Some(path) = args.get(1) else {
+                eprintln!("usage: aui wgsl <file.wgsl>");
+                std::process::exit(2);
+            };
+            let Ok(src) = std::fs::read_to_string(path) else {
+                eprintln!("aui wgsl: failed to read `{path}`");
+                std::process::exit(1);
+            };
+            match validate_and_reflect_wgsl(&src) {
+                Ok(refl) => {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&refl).unwrap_or_default()
+                    );
+                }
+                Err(err) => {
+                    eprintln!("aui wgsl error: {err}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        Some("compile") => {
+            let page = if let Some(path) = args.get(1) {
+                let raw = std::fs::read_to_string(path).unwrap_or_else(|e| {
+                    eprintln!("aui compile: cannot read `{path}`: {e}");
+                    std::process::exit(1);
+                });
+                serde_json::from_str::<AuiPageSpec>(&raw).unwrap_or_else(|e| {
+                    eprintln!("aui compile: invalid page JSON: {e}");
+                    std::process::exit(1);
+                })
+            } else {
+                default_demo_page()
+            };
+            match compile_page(&page) {
+                Ok(bundle) => {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&serde_json::json!({
+                            "ok": true,
+                            "htmlBytes": bundle.html.len(),
+                            "cssBytes": bundle.css.len(),
+                            "jsBytes": bundle.client_js.len(),
+                            "wgslFingerprint": format!("0x{:x}", bundle.wgsl_reflection.fingerprint),
+                            "sceneBytes": bundle.scene_bytes.len(),
+                            "accesskitNodes": bundle.accesskit_node_count,
+                        }))
+                        .unwrap_or_default()
+                    );
+                }
+                Err(err) => {
+                    eprintln!("aui compile error: {err}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        Some("serve") => {
+            let addr = args.get(1).map(String::as_str).unwrap_or("127.0.0.1:0");
+            let max_reqs: Option<usize> = args.get(2).and_then(|s| s.parse().ok());
+            let bundle = compile_page(&default_demo_page()).unwrap_or_else(|e| {
+                eprintln!("aui serve compile failed: {e}");
+                std::process::exit(1);
+            });
+            let listener = TcpListener::bind(addr).unwrap_or_else(|e| {
+                eprintln!("aui serve bind failed on {addr}: {e}");
+                std::process::exit(1);
+            });
+            let bound = listener
+                .local_addr()
+                .map(|a| a.to_string())
+                .unwrap_or_default();
+            println!("{{\"listening\":\"http://{bound}\"}}");
+            let mut served = 0usize;
+            for incoming in listener.incoming().flatten() {
+                let mut stream = incoming;
+                let mut buf = [0u8; 4096];
+                let n = stream.read(&mut buf).unwrap_or(0);
+                let req_line = std::str::from_utf8(&buf[..n])
+                    .unwrap_or("")
+                    .lines()
+                    .next()
+                    .unwrap_or("");
+                let path = req_line.split_whitespace().nth(1).unwrap_or("/");
+                let (status, ct, body) = route_request(path, &bundle);
+                let _ = write_http(&mut stream, status, ct, &body);
+                served += 1;
+                if let Some(limit) = max_reqs
+                    && served >= limit
+                {
+                    break;
+                }
+            }
+        }
+        _ => {
+            eprintln!(
+                "usage: aui <doctor|wgsl <file>|compile [page.json]|serve [addr] [max_reqs]>"
+            );
+            std::process::exit(2);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn route_request_serves_all_w3c_and_multi_protocol_endpoints() {
+        let bundle = compile_page(&default_demo_page()).expect("compile default page");
+        for (path, expected_ct) in [
+            ("/", "text/html"),
+            ("/aui.css", "text/css"),
+            ("/aui-client.js", "application/javascript"),
+            ("/aui.wgsl", "text/wgsl"),
+            ("/llms.txt", "text/plain"),
+            ("/.well-known/agent.json", "application/json"),
+            ("/api/health", "application/json"),
+            ("/graphql", "application/json"),
+            ("/grpc", "application/grpc"),
+            ("/ag-ui/stream", "text/event-stream"),
+        ] {
+            let (status, ct, body) = route_request(path, &bundle);
+            assert_eq!(status, "200 OK", "path {path}");
+            assert!(ct.starts_with(expected_ct), "path {path}: {ct}");
+            assert!(!body.is_empty(), "path {path}");
+        }
+    }
+}

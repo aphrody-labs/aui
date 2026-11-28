@@ -1,0 +1,31 @@
+{
+  "name": "@aphrody/aui",
+  "version": "0.1.0",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "description": "Fullstack zero-copy UI framework uniting real @base-ui/react 1.9, Tailwind CSS v4, shadcn/CVA, @json-render/core, @ag-ui/core, React 19 SSR, and native libaui_abi (real Naga 30.0.2 + Taffy 0.16 + Anti-Slop compiler).",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ffi": "./src/ffi.ts",
+    "./components": "./src/components.tsx",
+    "./genui": "./src/genui.ts",
+    "./ssr": "./src/ssr.tsx"
+  },
+  "dependencies": {
+    "@ag-ui/core": "catalog:",
+    "@base-ui/react": "catalog:",
+    "@json-render/core": "catalog:",
+    "class-variance-authority": "catalog:",
+    "clsx": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwindcss": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:"
+  }
+}

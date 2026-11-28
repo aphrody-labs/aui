@@ -1,0 +1,22 @@
+[package]
+name = "aui_compiler"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "W3C / Modern Web Guidance + Anti-Slop compiler: compiles Rust/GPUI/Dioxus/egui/Iced/Bevy/AG-UI/json-render views into SSR HTML5, Tailwind v4 CSS, hydration JS, Naga WGSL, llms.txt, agent.json, and zerocopy HTTP/3 + gRPC + GraphQL + REST."
+
+[lib]
+path = "src/aui_compiler.rs"
+
+[dependencies]
+accesskit.workspace = true
+aui_core.workspace = true
+aui_wgsl.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+zerocopy.workspace = true
+
+[lints]
+workspace = true

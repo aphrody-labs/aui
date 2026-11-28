@@ -1,0 +1,19 @@
+[package]
+name = "aui_wgsl"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Real Naga 30.0.2 WGSL AST parser, full validator, binding/entrypoint reflector, and WebGPU shader emitter (0 regex hacks, 0 WebGL)."
+
+[lib]
+path = "src/aui_wgsl.rs"
+
+[dependencies]
+aui_core.workspace = true
+naga.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

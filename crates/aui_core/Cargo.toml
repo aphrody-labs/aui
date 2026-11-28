@@ -1,0 +1,20 @@
+[package]
+name = "aui_core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Zero-copy UI kernel (google/zerocopy 0.8 + Taffy 0.16 CSS Flexbox/Grid + AccessKit 0.25 + OKLCH/WCAG 2.2 AA + 160B WebGPU theme uniforms)."
+
+[lib]
+path = "src/aui_core.rs"
+
+[dependencies]
+accesskit.workspace = true
+serde.workspace = true
+taffy.workspace = true
+thiserror.workspace = true
+zerocopy.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+cognitive-complexity-threshold = 25
+too-many-arguments-threshold = 8
+too-large-for-stack = 512
+trivial-copy-size-limit = 16
+
+disallowed-methods = [
+    { path = "std::mem::zeroed", reason = "Use MaybeUninit or zerocopy::FromZeros." },
+    { path = "std::mem::uninitialized", reason = "Instant UB; use MaybeUninit." },
+    { path = "std::env::set_var", reason = "Unsound in multi-threaded Rust 2024 programs." },
+    { path = "std::env::remove_var", reason = "Unsound in multi-threaded Rust 2024 programs." },
+]

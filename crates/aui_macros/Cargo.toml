@@ -1,0 +1,20 @@
+[package]
+name = "aui_macros"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Compile-time anti-slop procedural macros (`aui_view!`, `aui_wgsl!`, `#[aui_component]`) enforcing design tokens, accessibility, and real Naga WGSL validation at rustc compile time."
+
+[lib]
+proc-macro = true
+path = "src/aui_macros.rs"
+
+[dependencies]
+aui_wgsl.workspace = true
+proc-macro2.workspace = true
+quote.workspace = true
+syn.workspace = true
+
+[lints]
+workspace = true
