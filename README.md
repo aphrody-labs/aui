@@ -5,7 +5,7 @@
 
 Unifies all UI/Design/Craft/GPUI (`gpui_shared_string`, `gpui_macros`) + Naga 30.0.2 + Taffy 0.16.0 + AccessKit 0.25.2 + Bun FFI exact-size ABI.
 
-## Workspace Crates (12)
+## Workspace Crates (14)
 
 - `crates/aui_core`
 - `crates/aui_design`
@@ -19,6 +19,8 @@ Unifies all UI/Design/Craft/GPUI (`gpui_shared_string`, `gpui_macros`) + Naga 30
 - `crates/aui_cli`
 - `crates/gpui_shared_string`
 - `crates/gpui_macros`
+- `crates/rune_motion`
+- `crates/aui_rune_gpui`
 
 ## Verification
 
