@@ -156,4 +156,50 @@ describe("AUI — Bun for UI, Design, and Agents Design UI (end-to-end live veri
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  test("live `aui serve` binary serves real W3C HTML5, CSS, JS, WGSL, REST, GraphQL, gRPC, AG-UI SSE, llms.txt, and agent.json over TCP", async () => {
+    const proc = Bun.spawn(["./target/debug/aui", "serve", "127.0.0.1:0", "10"], {
+      cwd: process.cwd(),
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    const reader = proc.stdout.getReader();
+    let line = "";
+    const dec = new TextDecoder();
+    while (!line.includes("\n")) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      line += dec.decode(value, { stream: true });
+    }
+    reader.releaseLock();
+    const { listening } = JSON.parse(line.trim()) as { listening: string };
+    expect(listening.startsWith("http://127.0.0.1:")).toBe(true);
+
+    const htmlRes = await fetch(`${listening}/`);
+    expect(htmlRes.status).toBe(200);
+    expect(htmlRes.headers.get("cross-origin-opener-policy")).toBe("same-origin");
+    expect(htmlRes.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(await htmlRes.text()).toContain("<!DOCTYPE html>");
+
+    expect(await (await fetch(`${listening}/aui.css`)).text()).toContain("@theme {");
+    expect(await (await fetch(`${listening}/aui-client.js`)).text()).toContain("navigator.gpu");
+    expect(await (await fetch(`${listening}/aui.wgsl`)).text()).toContain("@fragment");
+    expect(await (await fetch(`${listening}/llms.txt`)).text()).toContain("GraphQL");
+    const agent = (await (await fetch(`${listening}/.well-known/agent.json`)).json()) as { protocols: string[] };
+    expect(agent.protocols).toContain("webgpu-wgsl");
+    const health = (await (await fetch(`${listening}/api/health`)).json()) as { ok: boolean };
+    expect(health.ok).toBe(true);
+    const gql = (await (await fetch(`${listening}/graphql`)).json()) as { data: { aui: { version: string } } };
+    expect(gql.data.aui.version).toBe("0.1.0");
+
+    const grpcBuf = new Uint8Array(await (await fetch(`${listening}/grpc`)).arrayBuffer());
+    expect(grpcBuf[0]).toBe(0); // uncompressed gRPC frame header
+    const grpcLen = new DataView(grpcBuf.buffer).getUint32(1, false);
+    expect(grpcBuf.byteLength).toBe(5 + grpcLen);
+
+    const sse = await (await fetch(`${listening}/ag-ui/stream`)).text();
+    expect(sse).toContain("event: STATE_SNAPSHOT");
+
+    expect(await proc.exited).toBe(0);
+  });
 });
