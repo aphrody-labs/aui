@@ -1,26 +1,28 @@
 [package]
-name = "aui_backends"
+name = "aui_unified"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Deduplicated feature-gated native UI & GPU backend adapters (GPUI, gpui-component, egui, iced/libcosmic, Dioxus, Bevy ECS, wgpu 30, winit 0.30)."
+description = "Direct deduplicated unification of real upstream GPU, windowing, layout, a11y, and UI crates (zero adapter wrappers; single workspace Cargo.lock)."
 
 [lib]
-path = "src/aui_backends.rs"
+path = "src/aui_unified.rs"
 
 [features]
-default = ["egui-backend", "iced-backend", "bevy-backend"]
-gpui-backend = ["dep:gpui", "dep:gpui-component"]
-egui-backend = ["dep:egui"]
-iced-backend = ["dep:iced_core"]
-dioxus-backend = ["dep:dioxus"]
-bevy-backend = ["dep:bevy_ecs", "dep:bevy_app"]
-wgpu-backend = ["dep:wgpu"]
-winit-backend = ["dep:winit"]
+default = ["egui", "iced", "bevy", "wgpu", "winit"]
+egui = ["dep:egui"]
+iced = ["dep:iced_core"]
+bevy = ["dep:bevy_ecs", "dep:bevy_app"]
+gpui = ["dep:gpui", "dep:gpui-component"]
+dioxus = ["dep:dioxus"]
+wgpu = ["dep:wgpu"]
+winit = ["dep:winit"]
 
 [dependencies]
+accesskit.workspace = true
 aui_core.workspace = true
+aui_wgsl.workspace = true
 bevy_app = { workspace = true, optional = true }
 bevy_ecs = { workspace = true, optional = true }
 dioxus = { workspace = true, optional = true }
@@ -28,8 +30,11 @@ egui = { workspace = true, optional = true }
 gpui = { workspace = true, optional = true }
 gpui-component = { workspace = true, optional = true }
 iced_core = { workspace = true, optional = true }
+naga.workspace = true
+taffy.workspace = true
 wgpu = { workspace = true, optional = true }
 winit = { workspace = true, optional = true }
+zerocopy.workspace = true
 
 [lints]
 workspace = true

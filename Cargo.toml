@@ -9,7 +9,7 @@ members = [
     "crates/aui_wgsl",
     "crates/aui_macros",
     "crates/aui_compiler",
-    "crates/aui_backends",
+    "crates/aui_unified",
     "crates/aui_abi",
     "crates/aui_cli",
 ]
@@ -26,7 +26,7 @@ aui_core = { path = "crates/aui_core" }
 aui_wgsl = { path = "crates/aui_wgsl" }
 aui_macros = { path = "crates/aui_macros" }
 aui_compiler = { path = "crates/aui_compiler" }
-aui_backends = { path = "crates/aui_backends" }
+aui_unified = { path = "crates/aui_unified" }
 
 # Deduplicated late-2026 UI, GPU, Layout, A11y, Macro & Zero-Copy stack
 accesskit = "0.25.2"
@@ -46,8 +46,8 @@ serde_json = "1.0.154"
 syn = { version = "2.0.119", features = ["full"] }
 taffy = { version = "0.16.0", default-features = false, features = ["std", "taffy_tree", "flexbox", "grid", "block_layout"] }
 thiserror = "2.0.21"
-wgpu = { version = "30.0.2", default-features = false }
-winit = { version = "0.30.13", default-features = false }
+wgpu = { version = "30.0.2", default-features = false, features = ["wgsl"] }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06", "wayland", "x11"] }
 zerocopy = { version = "0.8.66", default-features = false, features = ["derive"] }
 
 [workspace.lints.rust]

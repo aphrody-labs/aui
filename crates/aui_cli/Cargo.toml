@@ -11,10 +11,10 @@ name = "aui"
 path = "src/main.rs"
 
 [dependencies]
-aui_backends.workspace = true
 aui_compiler.workspace = true
 aui_core.workspace = true
 aui_macros.workspace = true
+aui_unified.workspace = true
 aui_wgsl.workspace = true
 serde_json.workspace = true
 

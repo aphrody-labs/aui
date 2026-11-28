@@ -9,13 +9,13 @@
 use std::io::{Read, Write};
 use std::net::TcpListener;
 
-use aui_backends::enabled_backends;
 use aui_compiler::{
     AuiPageSpec, CompiledAuiBundle, UiElementSpec, compile_page, encode_grpc_frame,
     format_ag_ui_sse,
 };
 use aui_core::AuiPreset;
 use aui_macros::{aui_view, aui_wgsl};
+use aui_unified::unified_engines;
 use aui_wgsl::validate_and_reflect_wgsl;
 
 // Validated AT RUSTC COMPILE TIME by REAL `naga 30.0.2`!
@@ -116,7 +116,7 @@ fn route_request(path: &str, bundle: &CompiledAuiBundle) -> (&'static str, &'sta
             serde_json::json!({
                 "ok": true,
                 "engine": "aui",
-                "backends": enabled_backends(),
+                "engines": unified_engines(),
                 "wgslFingerprint": format!("0x{:x}", bundle.wgsl_reflection.fingerprint),
                 "sceneBytes": bundle.scene_bytes.len(),
             })
@@ -130,7 +130,7 @@ fn route_request(path: &str, bundle: &CompiledAuiBundle) -> (&'static str, &'sta
                 "data": {
                     "aui": {
                         "version": env!("CARGO_PKG_VERSION"),
-                        "backends": enabled_backends(),
+                        "engines": unified_engines(),
                         "accesskitNodes": bundle.accesskit_node_count
                     }
                 }
@@ -174,7 +174,7 @@ fn main() {
                 "binary": "aui",
                 "version": env!("CARGO_PKG_VERSION"),
                 "embeddedJsEngine": false,
-                "backends": enabled_backends(),
+                "engines": unified_engines(),
                 "builtinWgslNagaOk": refl.is_ok(),
             });
             println!("{}", serde_json::to_string_pretty(&out).unwrap_or_default());
