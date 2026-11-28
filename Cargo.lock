@@ -595,6 +595,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "aui_craft"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "aui_design"
+version = "0.1.0"
+dependencies = [
+ "png 0.18.1",
+ "serde",
+ "serde_json",
+ "zerocopy",
+]
+
+[[package]]
 name = "aui_macros"
 version = "0.1.0"
 dependencies = [
@@ -605,11 +623,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "aui_ui"
+version = "0.1.0"
+dependencies = [
+ "aui_design",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "aui_unified"
 version = "0.1.0"
 dependencies = [
  "accesskit 0.25.2",
  "aui_core",
+ "aui_craft",
+ "aui_design",
+ "aui_ui",
  "aui_wgsl",
  "bevy_app",
  "bevy_ecs",
