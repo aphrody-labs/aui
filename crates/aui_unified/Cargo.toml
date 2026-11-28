@@ -14,7 +14,6 @@ default = ["egui", "iced", "bevy", "wgpu", "winit"]
 egui = ["dep:egui"]
 iced = ["dep:iced_core"]
 bevy = ["dep:bevy_ecs", "dep:bevy_app"]
-gpui = ["dep:gpui", "dep:gpui-component"]
 dioxus = ["dep:dioxus"]
 wgpu = ["dep:wgpu"]
 winit = ["dep:winit"]
@@ -32,8 +31,6 @@ bevy_app = { workspace = true, optional = true }
 bevy_ecs = { workspace = true, optional = true }
 dioxus = { workspace = true, optional = true }
 egui = { workspace = true, optional = true }
-gpui = { workspace = true, optional = true }
-gpui-component = { workspace = true, optional = true }
 iced_core = { workspace = true, optional = true }
 naga.workspace = true
 taffy.workspace = true

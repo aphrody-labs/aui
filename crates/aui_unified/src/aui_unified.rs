@@ -24,10 +24,6 @@ pub use bevy_ecs;
 pub use dioxus;
 #[cfg(feature = "egui")]
 pub use egui;
-#[cfg(feature = "gpui")]
-pub use gpui;
-#[cfg(feature = "gpui")]
-pub use gpui_component;
 #[cfg(feature = "iced")]
 pub use iced_core;
 #[cfg(feature = "wgpu")]
@@ -54,9 +50,7 @@ pub fn unified_engines() -> Vec<&'static str> {
     if cfg!(feature = "bevy") {
         out.push("bevy_ecs");
     }
-    if cfg!(feature = "gpui") {
-        out.push("gpui");
-    }
+    out.push("gpui_shared_string");
     if cfg!(feature = "dioxus") {
         out.push("dioxus");
     }
