@@ -273,9 +273,66 @@ fn main() {
                 }
             }
         }
+        Some("docs") => {
+            if args.get(1).map(String::as_str) != Some("build") {
+                eprintln!("usage: aui docs build <src_dir> <out_dir> [--origin URL] [--title TITLE]");
+                std::process::exit(2);
+            }
+            let (Some(src), Some(out)) = (args.get(2), args.get(3)) else {
+                eprintln!("usage: aui docs build <src_dir> <out_dir> [--origin URL] [--title TITLE]");
+                std::process::exit(2);
+            };
+            let mut cfg = aui_compiler::docs::DocsSiteConfig::default();
+            let mut i = 4;
+            while i + 1 < args.len() {
+                match args[i].as_str() {
+                    "--origin" => {
+                        cfg.origin_url = args[i + 1].clone();
+                        i += 2;
+                    }
+                    "--title" => {
+                        cfg.site_title = args[i + 1].clone();
+                        i += 2;
+                    }
+                    _ => i += 1,
+                }
+            }
+            let site = aui_compiler::docs::compile_docs_dir(std::path::Path::new(src), cfg)
+                .unwrap_or_else(|e| {
+                    eprintln!("aui docs build error: {e}");
+                    std::process::exit(1);
+                });
+            aui_compiler::docs::write_docs_site(&site, std::path::Path::new(out)).unwrap_or_else(
+                |e| {
+                    eprintln!("aui docs write error: {e}");
+                    std::process::exit(1);
+                },
+            );
+            println!(
+                "{}",
+                serde_json::json!({
+                    "ok": true,
+                    "pages": site.pages.len(),
+                    "outDir": out,
+                    "artifacts": [
+                        "index.html",
+                        "aui-docs.css",
+                        "aui-docs.js",
+                        "llms.txt",
+                        "llms-full.txt",
+                        "sitemap.xml",
+                        "robots.txt",
+                        "feed.xml",
+                        "search-index.json",
+                        ".well-known/agent.json",
+                        ".well-known/mcp.json"
+                    ]
+                })
+            );
+        }
         _ => {
             eprintln!(
-                "usage: aui <doctor|wgsl <file>|compile [page.json]|serve [addr] [max_reqs]>"
+                "usage: aui <doctor|wgsl <file>|compile [page.json]|serve [addr] [max_reqs]|docs build <src> <out>>"
             );
             std::process::exit(2);
         }

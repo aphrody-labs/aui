@@ -13,6 +13,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod docs;
+
 use accesskit::Role as AkRole;
 use aui_core::{
     AUI_FLAG_INTERACTIVE, AUI_FLAG_VISIBLE, AUI_ROOT_PARENT, AuiNodeRecord, AuiPreset, AuiTheme,
