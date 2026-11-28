@@ -3,6 +3,7 @@
 //! validation, and ZeroCopy GPU instance buffers.
 
 pub mod opencode_theme;
+pub mod opentui;
 pub mod shaders;
 pub mod web_fusion;
 
