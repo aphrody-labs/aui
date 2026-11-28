@@ -19,7 +19,7 @@ wgpu = ["dep:wgpu"]
 winit = ["dep:winit"]
 
 [dependencies]
-accesskit.workspace = true
+accesskit = "0.25.2"
 aui_core.workspace = true
 aui_craft.workspace = true
 aui_design.workspace = true

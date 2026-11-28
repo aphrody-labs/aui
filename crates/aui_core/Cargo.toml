@@ -10,7 +10,7 @@ description = "Zero-copy UI kernel (google/zerocopy 0.8 + Taffy 0.16 CSS Flexbox
 path = "src/aui_core.rs"
 
 [dependencies]
-accesskit.workspace = true
+accesskit = "0.25.2"
 serde.workspace = true
 taffy.workspace = true
 thiserror.workspace = true

@@ -10,7 +10,7 @@ description = "W3C / Modern Web Guidance + Anti-Slop compiler: compiles Rust/GPU
 path = "src/aui_compiler.rs"
 
 [dependencies]
-accesskit.workspace = true
+accesskit = "0.25.2"
 aui_core.workspace = true
 aui_wgsl.workspace = true
 serde.workspace = true

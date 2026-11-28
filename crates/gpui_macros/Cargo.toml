@@ -1,11 +1,10 @@
 [package]
 name = "gpui_macros"
-version.workspace = true
+version = "0.1.0"
 edition.workspace = true
-license.workspace = true
 publish = false
-autotests = false
-description = "Upstream Zed GPUI proc-macros integrated directly into aui"
+license = "Apache-2.0"
+description = "Macros used by gpui"
 
 [features]
 inspector = []
@@ -13,14 +12,11 @@ inspector = []
 [lib]
 path = "src/gpui_macros.rs"
 proc-macro = true
-doctest = false
+doctest = true
 test = false
 
 [dependencies]
-heck = "0.5"
+heck.workspace = true
 proc-macro2.workspace = true
 quote.workspace = true
-syn = { workspace = true, features = ["full", "extra-traits", "visit-mut"] }
-
-[lints.rust]
-unsafe_code = "forbid"
+syn = { workspace = true, default-features = true, features = ["full", "extra-traits", "visit-mut"] }
