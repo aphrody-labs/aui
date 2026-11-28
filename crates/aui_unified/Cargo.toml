@@ -26,6 +26,8 @@ aui_craft.workspace = true
 aui_design.workspace = true
 aui_ui.workspace = true
 aui_wgsl.workspace = true
+gpui_shared_string.workspace = true
+gpui_macros.workspace = true
 bevy_app = { workspace = true, optional = true }
 bevy_ecs = { workspace = true, optional = true }
 dioxus = { workspace = true, optional = true }

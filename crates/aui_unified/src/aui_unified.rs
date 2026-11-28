@@ -10,6 +10,8 @@ pub use aui_craft;
 pub use aui_design;
 pub use aui_ui;
 pub use aui_wgsl;
+pub use gpui_macros;
+pub use gpui_shared_string;
 pub use naga;
 pub use taffy;
 pub use zerocopy;

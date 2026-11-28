@@ -1,0 +1,26 @@
+[package]
+name = "gpui_macros"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+autotests = false
+description = "Upstream Zed GPUI proc-macros integrated directly into aui"
+
+[features]
+inspector = []
+
+[lib]
+path = "src/gpui_macros.rs"
+proc-macro = true
+doctest = false
+test = false
+
+[dependencies]
+heck = "0.5"
+proc-macro2.workspace = true
+quote.workspace = true
+syn = { workspace = true, features = ["full", "extra-traits", "visit-mut"] }
+
+[lints.rust]
+unsafe_code = "forbid"
