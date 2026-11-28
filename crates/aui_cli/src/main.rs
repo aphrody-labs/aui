@@ -274,8 +274,51 @@ fn main() {
             }
         }
         Some("docs") => {
-            if args.get(1).map(String::as_str) != Some("build") {
-                eprintln!("usage: aui docs build <src_dir> <out_dir> [--origin URL] [--title TITLE]");
+            let sub = args.get(1).map(String::as_str);
+            if sub == Some("serve") {
+                let Some(src) = args.get(2) else {
+                    eprintln!("usage: aui docs serve <src_dir> [addr] [max_reqs]");
+                    std::process::exit(2);
+                };
+                let addr = args.get(3).map(String::as_str).unwrap_or("127.0.0.1:4174");
+                let max_reqs = args.get(4).and_then(|s| s.parse::<usize>().ok());
+                let cfg = aui_compiler::docs::DocsSiteConfig {
+                    origin_url: format!("http://{addr}"),
+                    ..Default::default()
+                };
+                let site = aui_compiler::docs::compile_docs_dir(std::path::Path::new(src), cfg)
+                    .unwrap_or_else(|e| {
+                        eprintln!("aui docs serve error: {e}");
+                        std::process::exit(1);
+                    });
+                let listener = TcpListener::bind(addr).unwrap_or_else(|e| {
+                    eprintln!("aui docs serve: bind `{addr}` failed: {e}");
+                    std::process::exit(1);
+                });
+                let mut served = 0usize;
+                for stream in listener.incoming().flatten() {
+                    let mut stream = stream;
+                    let mut buf = [0u8; 4096];
+                    let n = stream.read(&mut buf).unwrap_or(0);
+                    let req = String::from_utf8_lossy(&buf[..n]);
+                    let path = req.lines().next().and_then(|l| l.split_whitespace().nth(1)).unwrap_or("/");
+                    let wants_md = req.lines().any(|l| {
+                        let lo = l.to_ascii_lowercase();
+                        lo.starts_with("accept:") && lo.contains("text/markdown")
+                    });
+                    let (status, ct, body) = route_docs_request(path, wants_md, &site);
+                    let _ = write_http(&mut stream, status, ct, &body);
+                    served += 1;
+                    if let Some(limit) = max_reqs
+                        && served >= limit
+                    {
+                        break;
+                    }
+                }
+                return;
+            }
+            if sub != Some("build") {
+                eprintln!("usage: aui docs <build <src> <out> | serve <src> [addr] [max_reqs]>");
                 std::process::exit(2);
             }
             let (Some(src), Some(out)) = (args.get(2), args.get(3)) else {
@@ -335,6 +378,46 @@ fn main() {
                 "usage: aui <doctor|wgsl <file>|compile [page.json]|serve [addr] [max_reqs]|docs build <src> <out>>"
             );
             std::process::exit(2);
+        }
+    }
+}
+
+fn route_docs_request(
+    path: &str,
+    wants_markdown: bool,
+    site: &aui_compiler::docs::CompiledDocsSite,
+) -> (&'static str, &'static str, Vec<u8>) {
+    match path {
+        "/aui-docs.css" => ("200 OK", "text/css; charset=utf-8", site.css.as_bytes().to_vec()),
+        "/aui-docs.js" => ("200 OK", "application/javascript; charset=utf-8", site.client_js.as_bytes().to_vec()),
+        "/llms.txt" => ("200 OK", "text/plain; charset=utf-8", site.llms_txt.as_bytes().to_vec()),
+        "/llms-full.txt" => ("200 OK", "text/markdown; charset=utf-8", site.llms_full_txt.as_bytes().to_vec()),
+        "/sitemap.xml" => ("200 OK", "application/xml; charset=utf-8", site.sitemap_xml.as_bytes().to_vec()),
+        "/robots.txt" => ("200 OK", "text/plain; charset=utf-8", site.robots_txt.as_bytes().to_vec()),
+        "/feed.xml" => ("200 OK", "application/atom+xml; charset=utf-8", site.feed_xml.as_bytes().to_vec()),
+        "/search-index.json" => ("200 OK", "application/json; charset=utf-8", site.search_index_json.as_bytes().to_vec()),
+        "/.well-known/agent.json" => ("200 OK", "application/json; charset=utf-8", site.agent_json.as_bytes().to_vec()),
+        "/.well-known/mcp.json" => ("200 OK", "application/json; charset=utf-8", site.mcp_json.as_bytes().to_vec()),
+        _ => {
+            let trimmed = path.trim_start_matches('/');
+            let (slug, force_md) = if trimmed.is_empty() || trimmed == "index.html" {
+                ("index", false)
+            } else if let Some(s) = trimmed.strip_suffix(".md") {
+                (s, true)
+            } else if let Some(s) = trimmed.strip_suffix(".html") {
+                (s, false)
+            } else {
+                (trimmed, false)
+            };
+            if let Some(page) = site.pages.iter().find(|p| p.slug == slug) {
+                if force_md || wants_markdown {
+                    ("200 OK", "text/markdown; charset=utf-8", page.raw_markdown.as_bytes().to_vec())
+                } else {
+                    ("200 OK", "text/html; charset=utf-8", page.full_html.as_bytes().to_vec())
+                }
+            } else {
+                ("404 Not Found", "application/json; charset=utf-8", br#"{"error":"not_found"}"#.to_vec())
+            }
         }
     }
 }
