@@ -2,6 +2,7 @@
 //! with GPUI (`gpui_shared_string::SharedString`), Taffy 0.16 layout, Naga 30 WGSL shader
 //! validation, and ZeroCopy GPU instance buffers.
 
+pub mod browser_shell;
 pub mod opencode_theme;
 pub mod opentui;
 pub mod shaders;
